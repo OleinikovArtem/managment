@@ -1,5 +1,68 @@
 import { test, expect } from "./local-fixtures";
 import { nextActionRequest, replayArguments } from "./action-request";
+import dropTables from "../prisma/seeds/bohpts-stage-1-loot.json";
+
+for (const [label, search, table, width] of [
+  ["Лаба 81", "81", dropTables.sources.labyrinth81, 1280],
+  ["Castle Dungeon", "подвал замка", dropTables.sources.fortress, 390],
+] as const) {
+  test(`Stage 1 shows and saves shared loot for ${label}`, async ({ page, local }) => {
+    const { rows } = await local.db.query(
+      `SELECT inst.id AS "instanceId", s.id AS "stageId", i.id AS "itemId",
+              i."canonicalName", COALESCE(NULLIF(i."displayName", ''), i."canonicalName") AS label,
+              r."sourceMetadata"->>'quantity' AS quantity,
+              r."sourceMetadata"->>'groupChance' AS "groupChance"
+       FROM "InstanceStageLootRecommendation" r
+       JOIN "Instance" inst ON inst.id=r."instanceId"
+       JOIN "ServerStage" s ON s.id=r."stageId"
+       JOIN "Item" i ON i.id=r."itemId"
+       WHERE inst.code=$1 AND inst."displayName"=$2 AND inst."partyId" IS NULL
+         AND inst."isActive" AND i."partyId" IS NULL AND i."isActive"
+         AND s.code='STAGE_1' AND s."publishedAt" IS NOT NULL AND s."isSelectable"
+       ORDER BY r."sortOrder"`,
+      [table.instanceCode, label],
+    );
+    expect(
+      rows.map(({ canonicalName, quantity, groupChance }) => ({
+        name: canonicalName,
+        quantity,
+        groupChance,
+      })),
+    ).toEqual(table.items.map(({ name, quantity, groupChance }) => ({ name, quantity, groupChance })));
+    const first = rows[0];
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/raids/new");
+    await page.locator(".raid-stage-button").click();
+    await page.locator(`[data-stage-id="${first.stageId}"]`).click();
+    const picker = page.getByRole("combobox", { name: "Инстанс", exact: true });
+    await picker.fill(search);
+    await expect(page.getByRole("option").filter({ hasText: label })).toBeVisible();
+    await picker.press("ArrowDown");
+    await picker.press("Enter");
+    await expect(picker).toHaveValue(label);
+    const quantity = page.getByLabel(`Количество ${first.label}`, { exact: true });
+    await expect(quantity).toHaveCount(0);
+    await page.getByRole("button", { name: `Добавить ${first.label}`, exact: true }).click();
+    await expect(quantity).toHaveValue("1");
+    await page.getByRole("button", { name: "Создать рейд", exact: true }).click();
+    await expect(page).toHaveURL(/\/raids\/(?!new$)[^/]+$/, { timeout: 30_000 });
+    const raidId = new URL(page.url()).pathname.split("/").at(-1);
+    const saved = await local.db.query(
+      `SELECT r."instanceId", r."stageId", d."itemId", d.quantity
+       FROM "Raid" r JOIN "LootDrop" d ON d."raidId"=r.id
+       WHERE r.id=$1 AND r."partyId"=$2`,
+      [raidId, local.partyId],
+    );
+    expect(saved.rows).toEqual([
+      {
+        instanceId: first.instanceId,
+        stageId: first.stageId,
+        itemId: first.itemId,
+        quantity: 1,
+      },
+    ]);
+  });
+}
 
 test("own item can be created, edited and archived while shared items remain immutable", async ({ page, local }) => {
   const name = `P1 Item ${local.partyId}`;

@@ -32,10 +32,9 @@
   файл хранится в `src/app/icon.png` и подключается через соглашение Next.js `app/icon`.
 - Metadata инстансов — `prisma/seeds/instances.json`. Неподтверждённые уровни
   Labyrinth/Hall of the Abyss помечены SERVER_VARIANT до уточнения retail-соответствия;
-  Istina/Frintezza Chaotic и Fortress/Castle Dungeon имеют явную серверную
-  маркировку; имя Fortress/Castle Dungeon взято из таблицы BOHPTS.
-- Stage 1 рекомендации Lab 78 и Fortress/Castle Dungeon транскрибированы из
-  `prompts/дроп.md` и `prompts/Снимок экрана 2026-11-06 222048.png` в
+  Istina/Frintezza Chaotic и Castle Dungeon имеют явную серверную маркировку.
+- Stage 1 рекомендации Lab 78, Lab 81 и Castle Dungeon транскрибированы из
+  пользовательских таблиц BOHPTS в
   `prisma/seeds/bohpts-stage-1-loot.json`. Количество и group-chance остаются
   метаданными источника, не отображаются в форме и не задают количество лута.
   Порядок строк сохранён; иные рекомендации и быстрые наборы пока пусты. Приложение

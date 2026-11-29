@@ -2,9 +2,12 @@
 require("dotenv/config");
 const { Client } = require("pg");
 const { applyStageOperation } = require("./manage-server-stages.cjs");
+const { seed: seedItems } = require("./seed-base-item-catalog.cjs");
+const { seedInstances } = require("./seed-instance-catalog.cjs");
+const instanceCatalog = require("../prisma/seeds/instances.json");
 const source = require("../prisma/seeds/bohpts-stage-1-loot.json");
 
-const idempotencyKey = "bohpts-stage-1-drop-v1";
+const idempotencyKey = "bohpts-stage-1-drop-v2";
 const normalize = (name) => name.normalize("NFC").trim().replace(/\s+/gu, " ").toLowerCase();
 
 async function seed(client) {
@@ -18,24 +21,27 @@ async function seed(client) {
   const stage = (
     await client.query('SELECT * FROM "ServerStage" WHERE code=$1', [source.stage.code])
   ).rows[0];
-  const instances = new Map();
-  for (const list of Object.values(source.sources)) {
-    const instanceCode = list.instanceCode;
-    if (!instances.has(instanceCode)) {
-      const row = (
-        await client.query(
-          'SELECT id FROM "Instance" WHERE code=$1 AND "partyId" IS NULL AND "isActive"',
-          [instanceCode],
-        )
-      ).rows[0];
-      if (!row)
-        throw new Error(`Missing shared instance ${instanceCode}; seed the instance catalog first`);
-      instances.set(instanceCode, row.id);
-    }
-  }
+  const legacyImport = await client.query(
+    'SELECT 1 FROM "ServerStageAuditEvent" WHERE "stageId"=$1 AND "idempotencyKey"=$2',
+    [stage?.id ?? null, "bohpts-stage-1-drop-v1"],
+  );
+  const { labyrinth, labyrinth81, fortress } = source.sources;
+  const lists = legacyImport.rowCount ? [labyrinth81, fortress] : [labyrinth, labyrinth81, fortress];
+  const targetCodes = new Set(lists.map((list) => list.instanceCode));
+  await seedInstances(
+    client,
+    instanceCatalog.filter(([code]) => targetCodes.has(code)),
+    { activate: true },
+  );
+  await seedItems(
+    client,
+    lists.flatMap((list) =>
+      list.items.map(({ name, category }) => ({ canonicalName: name, category })),
+    ),
+  );
 
   const replacements = [];
-  for (const list of Object.values(source.sources)) {
+  for (const list of lists) {
     for (const [sortOrder, item] of list.items.entries()) {
       const row = (
         await client.query(
@@ -66,7 +72,6 @@ async function seed(client) {
         )
       ).rows
     : [];
-  const targetCodes = new Set(instances.keys());
   const recommendations = [
     ...existing.filter((row) => !targetCodes.has(row.instanceCode)),
     ...replacements,
@@ -74,11 +79,10 @@ async function seed(client) {
   const input = {
     key: idempotencyKey,
     actor: "catalog-bootstrap",
-    sourceLabel: "User-provided BOHPTS Lab 78 and Fortress/Castle Dungeon drop tables",
+    sourceLabel: "User-provided BOHPTS Stage 1 drop tables (Lab 81 and Castle Dungeon update)",
     stage: stage ? { code: stage.code, name: stage.name, sequence: stage.sequence } : source.stage,
     recommendations,
-    publish: true,
-    isSelectable: true,
+    ...(stage?.publishedAt ? {} : { publish: true, isSelectable: true }),
     ...(stage ? { expectedRevision: stage.revision } : {}),
   };
   await applyStageOperation(client, input, { manageTransaction: false });
@@ -86,6 +90,10 @@ async function seed(client) {
 }
 
 async function main() {
+  const args = process.argv.slice(2);
+  if (args.length > 1 || (args.length === 1 && args[0] !== "--dry-run"))
+    throw new Error("Usage: node --experimental-strip-types scripts/seed-bohpts-stage-one.cjs [--dry-run]");
+  const dryRun = args[0] === "--dry-run";
   const client = new Client({
     connectionString: process.env.DIRECT_URL ?? process.env.DATABASE_URL,
   });
@@ -93,9 +101,9 @@ async function main() {
     await client.connect();
     await client.query("BEGIN");
     const result = await seed(client);
-    await client.query("COMMIT");
+    await client.query(dryRun ? "ROLLBACK" : "COMMIT");
     process.stdout.write(
-      `${result.replayed ? "Stage 1 drop table already applied" : `Stage 1 published with ${result.recommendations} user-supplied recommendations`}\n`,
+      `${dryRun ? "Dry run: " : ""}${result.replayed ? "Stage 1 drop table already applied" : `Stage 1 seed processed ${result.recommendations} user-supplied recommendations`}\n`,
     );
   } catch (error) {
     await client.query("ROLLBACK");

@@ -41,6 +41,18 @@ const userTableIcons: Record<string, string> = {
   "giant's codex": "giant-s-codex.png",
   "giant's codex - mastery": "giant-s-codex-mastery.png",
   "crp scroll (500)": "crp-scroll-500.webp",
+  "barakiel's axe": "barakiel-s-axe.png",
+  "behemoth's tuning fork": "behemoth-s-tuning-fork.png",
+  "tiphon's spear": "tiphon-s-spear.png",
+  "sirra's blade": "sirra-s-blade.png",
+  "sword of ipos": "sword-of-ipos.png",
+  "naga storm": "naga-storm.png",
+  "shyeed's bow": "shyeed-s-bow.png",
+  "sobekk's hurricane": "sobekk-s-hurricane.png",
+  "cabrio's hand": "cabrio-s-hand.png",
+  "themis' tongue": "themis-tongue.png",
+  "daimon crystal": "daimon-crystal.png",
+  "tallum blade*damascus": "tallum-blade-damascus.png",
 };
 
 const armorSets: { match: RegExp; code: string; variant?: string }[] = [

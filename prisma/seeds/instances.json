@@ -13,7 +13,7 @@
  ["FRINTEZZA","Frintezza","Фринтеза","H5","Epic",["фринта","last imperial tomb"]],
  ["FRINTEZZA_CHAOTIC","Frintezza (Chaotic)","Фринтеза хаотик","SERVER_VARIANT","Epic",["хаотик"]],
  ["HALL_ABYSS","Hall of the Abyss","Холл Бездны","SERVER_VARIANT","Kamaloka",["хол оф абус","kamaloka"]],
- ["FORTRESS_DUNGEON","Fortress/Castle Dungeon","Fortress/Castle Dungeon","SERVER_VARIANT","Fortress",["подвал","подвал крепости","castle dungeon","fortress dungeon"]],
+ ["FORTRESS_DUNGEON","Castle Dungeon","Castle Dungeon","SERVER_VARIANT","Fortress",["подвал","подвал замка","подвал крепости","fortress dungeon","fortress/castle dungeon"]],
  ["DELUSION","Delusion Chamber","Деллюжен","H5","Instance",["chamber of delusion","делюжен"]],
  ["BAYLOR","Crystal Caverns (Baylor)","Байлор","H5","Instance",["кристальные пещеры"]],
  ["EKIMUS","Heart of Infinity (Ekimus)","Экимус","H5","Seed of Infinity",["сердце бессмертия"]],

@@ -11,7 +11,7 @@ if (process.env.VERCEL_ENV === "production") {
   run("npx prisma db execute --file prisma/catalog-constraints.sql");
   run("node --experimental-strip-types scripts/seed-base-item-catalog.cjs");
   run("node scripts/seed-instance-catalog.cjs");
-  run("node scripts/seed-bohpts-stage-one.cjs");
+  run("npm run db:stage-one:seed");
 }
 
 run("npx prisma generate");

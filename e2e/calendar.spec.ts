@@ -207,7 +207,7 @@ test("recording a party raid updates history without daily-reset warnings", asyn
   await panel.getByRole("link", { name: "Записать поход", exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`calendarDate=${today}`));
   await page.getByRole("combobox", { name: "Инстанс", exact: true }).fill("Fortress");
-  await page.getByRole("option").filter({ hasText: "Fortress/Castle Dungeon" }).click();
+  await page.getByRole("option").filter({ hasText: "Castle Dungeon" }).click();
   await page.getByRole("checkbox", { name: /Hero1/ }).uncheck();
   await page.getByRole("button", { name: "Создать рейд", exact: true }).click();
   await expect(page).toHaveURL(/\/raids\/(?!new)[^/?]+(?:\?.*)?$/);

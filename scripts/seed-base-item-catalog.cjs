@@ -18,9 +18,9 @@ const suppliedItems = Object.values(userDrop.sources)
     (item) => !dump.items.some((candidate) => candidate.canonicalName === item.canonicalName),
   );
 const items = [...dump.items, ...suppliedItems];
-async function seed(db) {
+async function seed(db, entries = items) {
   let count = 0;
-  for (const item of items) {
+  for (const item of entries) {
     const c = classifyHighFiveItem(item);
     const result = await db.query(
       `INSERT INTO "Item" (id,"canonicalName","normalizedName",category,grade,"itemType","itemSubtype","isRare","gameVersion","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,now()) ON CONFLICT ("normalizedName") WHERE "partyId" IS NULL DO NOTHING`,
