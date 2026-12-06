@@ -93,6 +93,40 @@
         { "name": "High-grade Life Stone", "category": "Materials", "quantity": "1", "groupChance": "100%" },
         { "name": "Top-grade Life Stone", "category": "Materials", "quantity": "1", "groupChance": "75%" }
       ]
+    },
+    "zaken": {
+      "instanceCode": "ZAKEN_DAY",
+      "sourceLabel": "BOHPTS Zaken table, Stage 1",
+      "sourceFile": "zak",
+      "items": [
+        { "name": "Barakiel's Axe", "category": "Weapon", "quantity": "1", "groupChance": "8.3333% (№1 — 10%)" },
+        { "name": "Behemoth's Tuning Fork", "category": "Weapon", "quantity": "1", "groupChance": "8.3333% (№1 — 10%)" },
+        { "name": "Tiphon's Spear", "category": "Weapon", "quantity": "1", "groupChance": "8.3333% (№1 — 10%)" },
+        { "name": "Sirra's Blade", "category": "Weapon", "quantity": "1", "groupChance": "8.3333% (№1 — 10%)" },
+        { "name": "Sword of Ipos", "category": "Weapon", "quantity": "1", "groupChance": "8.3333% (№1 — 10%)" },
+        { "name": "Naga Storm", "category": "Weapon", "quantity": "1", "groupChance": "8.3333% (№1 — 10%)" },
+        { "name": "Shyeed's Bow", "category": "Weapon", "quantity": "1", "groupChance": "8.3333% (№1 — 10%)" },
+        { "name": "Sobekk's Hurricane", "category": "Weapon", "quantity": "1", "groupChance": "8.3333% (№1 — 10%)" },
+        { "name": "Cabrio's Hand", "category": "Weapon", "quantity": "1", "groupChance": "8.3333% (№1 — 10%)" },
+        { "name": "Themis' Tongue", "category": "Weapon", "quantity": "1", "groupChance": "8.3333% (№1 — 10%)" },
+        { "name": "Daimon Crystal", "category": "Weapon", "quantity": "1", "groupChance": "8.3333% (№1 — 10%)" },
+        { "name": "Tallum Blade*Damascus", "category": "Weapon", "quantity": "1", "groupChance": "8.3333% (№1 — 10%)" },
+        { "name": "Scroll: Enchant Armor (A-grade)", "category": "Enchant Scroll", "quantity": "3-5", "groupChance": "75% (№2 — 100%)" },
+        { "name": "Scroll: Enchant Weapon (A-grade)", "category": "Enchant Scroll", "quantity": "2-3", "groupChance": "25% (№2 — 100%)" },
+        { "name": "Blessed Scroll: Enchant Armor (A-grade)", "category": "Enchant Scroll", "quantity": "1-2", "groupChance": "75% (№3 — 100%)" },
+        { "name": "Blessed Scroll: Enchant Weapon (A-grade)", "category": "Enchant Scroll", "quantity": "1", "groupChance": "25% (№3 — 100%)" },
+        { "name": "Lucky Enchant Stone: Armor (A-grade)", "category": "Enchant Scroll", "quantity": "1", "groupChance": "75% (№4 — 75%)" },
+        { "name": "Lucky Enchant Stone: Weapon (A-grade)", "category": "Enchant Scroll", "quantity": "1", "groupChance": "25% (№4 — 75%)" },
+        { "name": "Life Stone", "category": "Materials", "quantity": "3-5", "groupChance": "100%" },
+        { "name": "Mid-grade Life Stone", "category": "Materials", "quantity": "2-3", "groupChance": "100%" },
+        { "name": "High-grade Life Stone", "category": "Materials", "quantity": "2", "groupChance": "100%" },
+        { "name": "Top-grade Life Stone", "category": "Materials", "quantity": "1-2", "groupChance": "100%" },
+        { "name": "Giant's Codex", "category": "Enchant Scroll", "quantity": "1", "groupChance": "75% (№5 — 50%)" },
+        { "name": "Giant's Codex - Mastery", "category": "Enchant Scroll", "quantity": "1", "groupChance": "25% (№5 — 50%)" },
+        { "name": "Neolithic Crystal (A-grade)", "category": "Materials", "quantity": "1", "groupChance": "5%" },
+        { "name": "Neolithic Crystal (B-grade)", "category": "Materials", "quantity": "1", "groupChance": "15%" },
+        { "name": "Earring of Zaken", "category": "Jewelry", "quantity": "1", "groupChance": "0.3%" }
+      ]
     }
   }
 }

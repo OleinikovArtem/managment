@@ -148,6 +148,10 @@ export function classifyHighFiveItem(item: BaseItemDumpEntry): ItemClassificatio
     return { category: "Weapon", grade: grade ?? null, itemType, itemSubtype: null, isRare };
   }
 
+  if (item.category === "Jewelry" && canonicalName === "Earring of Zaken") {
+    return { category: "Jewelry", grade: "S", itemType: "Earring", itemSubtype: null, isRare };
+  }
+
   if (item.category === "Materials" && /Life Stone/i.test(canonicalName)) {
     const itemSubtype = /^(Mid-grade|High-grade|Top-grade) /i.exec(canonicalName)?.[1] ?? null;
     const level = /Lv\. (\d+)/i.exec(canonicalName)?.[1];

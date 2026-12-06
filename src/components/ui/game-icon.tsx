@@ -53,6 +53,9 @@ const userTableIcons: Record<string, string> = {
   "themis' tongue": "themis-tongue.png",
   "daimon crystal": "daimon-crystal.png",
   "tallum blade*damascus": "tallum-blade-damascus.png",
+  "neolithic crystal (a-grade)": "neolithic-crystal-a-grade.webp",
+  "neolithic crystal (b-grade)": "neolithic-crystal-b-grade.webp",
+  "earring of zaken": "earring-of-zaken.png",
 };
 
 const armorSets: { match: RegExp; code: string; variant?: string }[] = [

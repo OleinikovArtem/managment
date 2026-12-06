@@ -25,6 +25,7 @@ describe("administrative shared item bootstrap", () => {
     expect(instanceLootDump.sources.labyrinth.items).toHaveLength(30);
     expect(instanceLootDump.sources.labyrinth81.items).toHaveLength(29);
     expect(instanceLootDump.sources.fortress.items).toHaveLength(12);
+    expect(instanceLootDump.sources.zaken.items).toHaveLength(27);
   });
   it("only inserts missing global definitions without updating existing/custom catalog", async () => {
     const createMany = vi
