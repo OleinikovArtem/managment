@@ -99,6 +99,7 @@ function getArmorSlot(name: string): string | null {
     ["Stockings", "Legs"],
     ["Tunic", "Chest"],
     ["Gauntlets", "Gloves"],
+    ["Gauntlet", "Gloves"],
     ["Leather Gloves", "Gloves"],
     ["Gloves", "Gloves"],
     ["Boots", "Boots"],
@@ -106,6 +107,7 @@ function getArmorSlot(name: string): string | null {
     ["Helmet", "Helmet"],
     ["Circlet", "Helmet"],
     ["Robe", "Chest"],
+    ["Shield", "Shield"],
   ];
   const slot = slots.find(([suffix]) => name.endsWith(suffix));
   return slot?.[1] ?? null;
@@ -116,18 +118,22 @@ export function classifyHighFiveItem(item: BaseItemDumpEntry): ItemClassificatio
   const canonicalName = item.canonicalName.replace(/^Rare /i, "");
 
   if (item.category === "Armor") {
+    const armorName = canonicalName.replace(/^Sealed /i, "");
+    if (armorName === "Arcana Sigil") {
+      return { category: "Armor", grade: "S", itemType: "Sigil", itemSubtype: null, isRare };
+    }
     const grade =
-      canonicalName.startsWith("Imperial Crusader ") ||
-      canonicalName.startsWith("Draconic Leather ") ||
-      canonicalName.startsWith("Major Arcana ")
+      armorName.startsWith("Imperial Crusader ") ||
+      armorName.startsWith("Draconic Leather ") ||
+      armorName.startsWith("Major Arcana ")
         ? "S"
-        : canonicalName.startsWith("Dynasty ")
+        : armorName.startsWith("Dynasty ")
           ? "S80"
-          : canonicalName.startsWith("Vesper Noble ") || canonicalName.startsWith("Elegia ")
+          : armorName.startsWith("Vesper Noble ") || armorName.startsWith("Elegia ")
             ? "S84"
             : null;
-    const itemType = getArmorSlot(canonicalName);
-    const itemSubtype = getArmorType(canonicalName);
+    const itemType = getArmorSlot(armorName);
+    const itemSubtype = getArmorType(armorName);
 
     if (!grade || !itemType || !itemSubtype) {
       throw new Error(`Unknown High Five armor classification: ${item.canonicalName}`);

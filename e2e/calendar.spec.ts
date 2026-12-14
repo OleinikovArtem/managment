@@ -266,12 +266,16 @@ test("calendar and static schedule work on desktop and mobile without demo contr
   let reference = page.getByRole("dialog", { name: "Расписание откатов", exact: true });
   await expect(reference.getByRole("row")).toHaveCount(8);
   await expect(reference.getByRole("row").filter({ hasText: "Понедельник" })).toContainText(
-    "Подвал; Закен; Близы; Тиата",
+    "Подвал; Закен; Близы (Twins); Тиата",
   );
   await expect(reference.getByRole("row").filter({ hasText: "Среда" })).toContainText(
     "Подвал; Лаба; Фрея / Блесс",
   );
   await expect(reference).toContainText("06:30, Europe/Kyiv");
+  await page.screenshot({
+    path: testInfo.outputPath("calendar-reset-reference-desktop.png"),
+    animations: "disabled",
+  });
   await page.keyboard.press("Escape");
   await expect(reference).toHaveCount(0);
   await expect(trigger).toBeFocused();
@@ -295,9 +299,17 @@ test("calendar and static schedule work on desktop and mobile without demo contr
   await trigger.click();
   reference = page.getByRole("dialog", { name: "Расписание откатов", exact: true });
   await expect(reference.getByRole("row")).toHaveCount(8);
+  await expect(reference.getByRole("row").filter({ hasText: "Пятница" })).toContainText(
+    "Подвал; Закен; Близы (Twins); Тиата",
+  );
+  await expect(reference.getByRole("row").filter({ hasText: "(Twins)" })).toHaveCount(2);
+  await page.screenshot({
+    path: testInfo.outputPath("calendar-reset-reference-mobile.png"),
+    animations: "disabled",
+  });
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
-  await selectDay(page, "2026-12-02");
+  await page.locator('button[data-date="2026-12-02"]').press("Enter");
   await expect(
     page.getByRole("dialog", { name: dayTitle("2026-12-02"), exact: true }),
   ).toBeVisible();

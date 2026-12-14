@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { CALENDAR_SCHEDULES } from "./calendar-schedules";
+import { CALENDAR_SCHEDULES, RESET_TIME, RESET_TIMEZONE } from "./calendar-schedules";
 import { BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverTrigger, PopoverContent, PopoverTitle } from "@/components/ui/popover";
@@ -26,14 +26,18 @@ export const WEEKLY_RESET_REFERENCE = [
 ].map((day, index) => ({
   day,
   instances: CALENDAR_SCHEDULES.filter((r) => !r.days.length || r.days.includes(index + 1))
-    .map((r) => (r.code === "FREYA_NORMAL" ? "Фрея / Блесс" : r.name))
+    .map((r) => {
+      if (r.code === "FREYA_NORMAL") return "Фрея / Блесс";
+      if (r.code === "TWINS") return `${r.name} (Twins)`;
+      return r.name;
+    })
     .join("; "),
 }));
 function ReferenceTable() {
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        Недельная памятка по вашей таблице. Время откатов — 06:30, Europe/Kyiv.
+        Время откатов — {RESET_TIME}, {RESET_TIMEZONE}.
       </p>
       <Table className="table-fixed">
         <TableHeader>

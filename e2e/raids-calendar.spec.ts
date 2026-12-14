@@ -27,6 +27,9 @@ test("raid views share navigation, preserve each mode state and redirect legacy 
 
   await page.goto("/calendar?month=2026-01&day=2026-01-07&instance=lab-id&member=member-id&resets=1");
   await expect(page).toHaveURL(/\/raids\?month=2026-01&day=2026-01-07&instance=lab-id&member=member-id&resets=1&view=calendar/);
+  await expect(page.getByRole("dialog", { name: dayTitle("2026-01-07"), exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page).not.toHaveURL(/day=2026-01-07/);
   const calendarTab = page.getByRole("tab", { name: "Календарь", exact: true });
   await calendarTab.press("ArrowRight");
   await expect(page.getByRole("tab", { name: "Список", exact: true })).toBeFocused();
@@ -38,12 +41,15 @@ test("raid views share navigation, preserve each mode state and redirect legacy 
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/view=calendar/);
-  expect(new URL(page.url()).searchParams.get("day")).toBe("2026-01-07");
+  expect(new URL(page.url()).searchParams.get("month")).toBe("2026-01");
+  expect(new URL(page.url()).searchParams.get("resets")).toBe("1");
   await page.goBack();
   await expect(page).toHaveURL(/view=list/);
   await expect(page.getByRole("tab", { name: "Список", exact: true })).toHaveAttribute("aria-selected", "true");
   await page.goForward();
   await expect(page).toHaveURL(/view=calendar/);
+  await expect(page.getByRole("dialog", { name: dayTitle("2026-01-07"), exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
   await expect(page.getByRole("tab", { name: "Календарь", exact: true })).toHaveAttribute("aria-selected", "true");
 });
 

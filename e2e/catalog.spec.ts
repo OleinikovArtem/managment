@@ -7,6 +7,7 @@ for (const [label, search, table, width, equipmentLast] of [
   ["Лаба 81", "81", dropTables.sources.labyrinth81, 390, true],
   ["Castle Dungeon", "подвал замка", dropTables.sources.fortress, 390, true],
   ["Закен день", "закен день", dropTables.sources.zaken, 1280, false],
+  ["Близы", "twins", dropTables.sources.twins, 390, false],
 ] as const) {
   test(`Stage 1 shows and saves shared loot for ${label}`, async ({ page, local }, testInfo) => {
     const { rows } = await local.db.query(

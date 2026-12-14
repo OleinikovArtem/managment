@@ -7,8 +7,8 @@ const { seedInstances } = require("./seed-instance-catalog.cjs");
 const instanceCatalog = require("../prisma/seeds/instances.json");
 const source = require("../prisma/seeds/bohpts-stage-1-loot.json");
 
-const idempotencyKey = "bohpts-stage-1-drop-v3";
-const equipmentLastCodes = ["LAB_78", "LAB_81", "LAB_83", "FORTRESS_DUNGEON"];
+const idempotencyKey = "bohpts-stage-1-drop-v4";
+const equipmentLastCodes = ["LAB_78", "LAB_81", "FORTRESS_DUNGEON"];
 const equipmentCategories = ["Armor", "Weapon", "Jewelry"];
 const normalize = (name) => name.normalize("NFC").trim().replace(/\s+/gu, " ").toLowerCase();
 
@@ -23,21 +23,26 @@ async function seed(client) {
   const stage = (
     await client.query('SELECT * FROM "ServerStage" WHERE code=$1', [source.stage.code])
   ).rows[0];
-  const imports = await client.query(
-    'SELECT "idempotencyKey" FROM "ServerStageAuditEvent" WHERE "stageId"=$1 AND "idempotencyKey"=ANY($2)',
-    [stage?.id ?? null, ["bohpts-stage-1-drop-v1", "bohpts-stage-1-drop-v2"]],
-  );
-  const importedKeys = new Set(imports.rows.map((row) => row.idempotencyKey));
-  const { labyrinth, labyrinth81, fortress, zaken } = source.sources;
-  const lists = [zaken];
-  if (!importedKeys.has("bohpts-stage-1-drop-v2")) {
-    lists.push(labyrinth81, fortress);
-    if (!importedKeys.has("bohpts-stage-1-drop-v1")) lists.push(labyrinth);
-  }
+  const { labyrinth, labyrinth81, fortress, zaken, twins } = source.sources;
+  const hasLab78 =
+    stage &&
+    (
+      await client.query(
+        `SELECT 1 FROM "InstanceStageLootRecommendation" r JOIN "Instance" i ON i.id=r."instanceId"
+       WHERE r."stageId"=$1 AND i.code=$2 LIMIT 1`,
+        [stage.id, labyrinth.instanceCode],
+      )
+    ).rowCount;
+  const lists = [labyrinth81, fortress, zaken, twins];
+  if (!hasLab78) lists.push(labyrinth);
   const targetCodes = new Set(lists.map((list) => list.instanceCode));
   await seedInstances(
     client,
-    instanceCatalog.filter(([code]) => targetCodes.has(code)),
+    instanceCatalog.filter(([code]) => targetCodes.has(code) && code !== twins.instanceCode),
+  );
+  await seedInstances(
+    client,
+    instanceCatalog.filter(([code]) => code === twins.instanceCode),
     { activate: true },
   );
   await seedItems(
@@ -75,30 +80,27 @@ async function seed(client) {
   const existing = stage
     ? (
         await client.query(
-          `SELECT i.code AS "instanceCode", r."itemId", r."sortOrder", r."sourceMetadata", item.category
+          `SELECT i.code AS "instanceCode", r."itemId", r."sortOrder", r."sourceMetadata"
            FROM "InstanceStageLootRecommendation" r
            JOIN "Instance" i ON i.id=r."instanceId"
-           JOIN "Item" item ON item.id=r."itemId"
            WHERE r."stageId"=$1 ORDER BY i.code,r."sortOrder",r.id`,
           [stage.id],
         )
       ).rows
     : [];
-  const rows = [
-    ...existing.filter((row) => !targetCodes.has(row.instanceCode)),
-    ...replacements,
-  ];
-  const recommendations = rows.filter((row) => !equipmentLastCodes.includes(row.instanceCode));
-  for (const instanceCode of equipmentLastCodes) {
-    const items = rows.filter((row) => row.instanceCode === instanceCode);
+  const recommendations = existing.filter((row) => !targetCodes.has(row.instanceCode));
+  for (const { instanceCode } of lists) {
+    const items = replacements.filter((row) => row.instanceCode === instanceCode);
     const isEquipment = (row) => equipmentCategories.includes(row.category);
-    const ordered = [...items.filter((row) => !isEquipment(row)), ...items.filter(isEquipment)];
+    const ordered = equipmentLastCodes.includes(instanceCode)
+      ? [...items.filter((row) => !isEquipment(row)), ...items.filter(isEquipment)]
+      : items;
     recommendations.push(...ordered.map((row, sortOrder) => ({ ...row, sortOrder })));
   }
   const input = {
     key: idempotencyKey,
     actor: "catalog-bootstrap",
-    sourceLabel: "User-provided BOHPTS Stage 1 tables: Zaken and Lab/Castle Dungeon loot order",
+    sourceLabel: "BOHPTS Stage 1 refresh: Lab 81, Castle Dungeon, Daytime Zaken and Twins",
     stage: stage ? { code: stage.code, name: stage.name, sequence: stage.sequence } : source.stage,
     recommendations: recommendations.map(({ instanceCode, itemId, sortOrder, sourceMetadata }) => ({
       instanceCode,
@@ -116,7 +118,9 @@ async function seed(client) {
 async function main() {
   const args = process.argv.slice(2);
   if (args.length > 1 || (args.length === 1 && args[0] !== "--dry-run"))
-    throw new Error("Usage: node --experimental-strip-types scripts/seed-bohpts-stage-one.cjs [--dry-run]");
+    throw new Error(
+      "Usage: node --experimental-strip-types scripts/seed-bohpts-stage-one.cjs [--dry-run]",
+    );
   const dryRun = args[0] === "--dry-run";
   const client = new Client({
     connectionString: process.env.DIRECT_URL ?? process.env.DATABASE_URL,

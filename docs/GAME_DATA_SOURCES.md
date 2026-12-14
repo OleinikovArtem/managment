@@ -33,11 +33,14 @@
 - Metadata инстансов — `prisma/seeds/instances.json`. Неподтверждённые уровни
   Labyrinth/Hall of the Abyss помечены SERVER_VARIANT до уточнения retail-соответствия;
   Istina/Frintezza Chaotic и Castle Dungeon имеют явную серверную маркировку.
-- Stage 1 рекомендации Lab 78, Lab 81, Castle Dungeon и Закена транскрибированы из
+- Stage 1 рекомендации Lab 78, Lab 81, Castle Dungeon, дневного Закена и Twins транскрибированы из
   пользовательских таблиц BOHPTS в
   `prisma/seeds/bohpts-stage-1-loot.json`. Количество и group-chance остаются
   метаданными источника, не отображаются в форме и не задают количество лута.
-  Таблица Закена взята из файла `zak`. В форме лабиринтов и подвала экипировка
+  Текущие таблицы Lab 81, Castle Dungeon, дневного Закена и Twins взяты из
+  пользовательских файлов `asd/laba81`, `asd/Dungion`, `asd/zak` и `asd/twins`.
+  В файле `asd/twins` указаны откаты в понедельник и пятницу.
+  В форме лабиринтов и подвала экипировка
   идёт после остальных предметов. Приложение не вычисляет вероятности.
 
 - [Linedia: All_icons](https://linedia.ru/wiki/All_icons) — сохранённая ссылка для
